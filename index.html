@@ -117,7 +117,8 @@ input[type=text]{width:100%;border:1.5px solid var(--joon);border-radius:12px;ba
 .lugu{font-size:1.15rem;line-height:1.5}
 .tsitaat{padding:.6rem 0;border-bottom:1px solid var(--joon)}.tsitaat:last-child{border:0}
 .nimed{display:grid;gap:.5rem;margin:.8rem 0}
-.nimed button,.emod button{background:var(--bg);border:1.5px solid var(--joon);border-radius:14px;min-height:56px;padding:.5rem .9rem;text-align:left;font-weight:700;font-size:1.1rem}
+.nimed .nupp{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-radius:14px;min-height:60px;font-size:1.2rem;text-align:left;overflow-wrap:anywhere}
+.emod button{background:var(--bg);border:1.5px solid var(--joon);border-radius:14px;min-height:56px;padding:.5rem .9rem;text-align:left;font-weight:700;font-size:1.1rem}
 .emod{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:.4rem}.emod button{text-align:center;font-size:1.5rem;padding:0}.emod button[aria-pressed=true]{border:3px solid var(--kuiv);background:var(--kuivpind)}
 .jutt{padding-top:.1rem}.jutt ul{padding-left:1.2rem}.jutt li{margin:.5rem 0}
 .puudu{border:2px dashed var(--viga)}
@@ -354,9 +355,8 @@ function demoRiba() {
 function vSisse() {
   if (S.viga) return `<h2>Ei pääsenud ligi</h2><div class="pind"><p>${esc(S.viga)}</p><div class="nupud"><button class="nupp" data-a="uuesti">Proovi uuesti</button></div></div>`;
   if (!S.laetud) return '<h2>Üks hetk…</h2><p class="mute">Laadimine võtab mõne sekundi.</p>';
-  return `<div class="jutt">${JUTT()}</div><h2>Kes sa oled?</h2><div class="pind"><p class="mute">Vali oma nimi, telefon jätab selle meelde. Kõik näevad kõigi päevi ja põhjuseid.</p>
-  <div class="nimed">${S.osalejad.map(o => `<button data-a="olen" data-id="${esc(o.id)}">${o.emo} ${esc(o.nimi)}</button>`).join('') || '<p>Siin pole veel kedagi. Ole esimene.</p>'}</div></div>
-  <div class="pind"><h3>Mind ei ole nimekirjas</h3><label for="uusnimi">Nimi või hüüdnimi</label><input type="text" id="uusnimi" maxlength="24" autocomplete="off"><p class="viga" id="nimiviga" role="alert"></p><div class="nupud"><button class="nupp" data-a="lisamind">Liitu võistlusega</button></div></div>`;
+  const uus = `<div class="pind"><h3>${S.osalejad.length ? 'Olen siin esimest korda' : 'Liitu esimesena'}</h3><label for="uusnimi">Nimi või hüüdnimi</label><input type="text" id="uusnimi" maxlength="24" autocomplete="off"><p class="viga" id="nimiviga" role="alert"></p><div class="nupud"><button class="nupp" data-a="lisamind">Liitu võistlusega</button></div><p class="mute sm">Kõik näevad kõigi päevi, jooke ja põhjuseid.</p></div>`;
+  return (S.osalejad.length ? `<h2>Kes sa oled?</h2><div class="pind"><p>Vajuta oma nimele:</p><div class="nimed">${S.osalejad.map(o => `<button class="nupp" data-a="olen" data-id="${esc(o.id)}"><span>${o.emo} ${esc(o.nimi)}</span><span aria-hidden="true">→</span></button>`).join('')}</div></div>` : '') + uus + `<div class="jutt">${JUTT()}</div>`;
 }
 function kalender() {
   const a = A(), m = S.kuu, pv = S.paevad[S.mina] || {}, n = new Date(Date.UTC(a, m + 1, 0)).getUTCDate(), eel = a + '-' + String(m + 1).padStart(2, '0') + '-';
@@ -556,11 +556,12 @@ const TEE = {
   vihje() { LS.set('vihje', 1); joonista(); },
   demopaev(d) { looDemo(d.p); joonista(); },
   async uuesti() { S.viga = ''; joonista(); await saada(); },
-  olen(d) { S.mina = d.id; LS.set('mina', d.id); minePaev(tana()); S.vaade = 'tana'; joonista(); saada(); },
+  olen(d) { S.mina = d.id; LS.set('mina', d.id); minePaev(tana()); S.vaade = 'tana'; joonista(); scrollTo(0, 0); saada(); },
   async lisamind(d, b) {
     const n = $('#uusnimi').value.trim(), v = $('#nimiviga'); if (!n) { v.textContent = 'Kirjuta nimi.'; return; }
+    const olemas = S.osalejad.find(o => o.nimi.toLowerCase() === n.toLowerCase()); if (olemas) { TEE.olen({ id: olemas.id }); return; }
     b.disabled = true; b.textContent = 'Lisan…';
-    try { const ok = await saada({ uus: n }); if (ok) { minePaev(tana()); S.vaade = 'tana'; joonista(); scrollTo(0, 0); } else if ($('#nimiviga')) $('#nimiviga').textContent = 'Ei õnnestunud. Kontrolli internetti ja proovi uuesti.'; }
+    try { const ok = await saada({ uus: n }); if (ok) { minePaev(tana()); S.vaade = 'tana'; joonista(); scrollTo(0, 0); dlg(REEGLID()); } else if ($('#nimiviga')) $('#nimiviga').textContent = 'Ei õnnestunud. Kontrolli internetti ja proovi uuesti.'; }
     catch (e) { joonista(); $('#uusnimi').value = n; $('#nimiviga').textContent = VEAD[e.kood]; }
   },
   async vaheta() { $('#dlg').close(); await saada(); S.mina = ''; LS.del('mina'); joonista(); },
@@ -590,6 +591,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'mark') { const x = [...S.paevad[S.mina][S.paev]]; x[5] = e.target.value; pane(S.paev, x); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'uusnimi') $('[data-a=lisamind]').click(); if (e.key === 'Enter' && e.target.id === 'mark') e.target.blur(); });
+addEventListener('error', e => olek('Leht jäi viperusse: ' + e.message));
 let viimatiTana = '';
 document.addEventListener('visibilitychange', () => {
   if (S.demo || !S.voti) return;
