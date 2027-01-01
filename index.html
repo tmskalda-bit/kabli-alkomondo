@@ -90,16 +90,20 @@ input[type=text]{width:100%;border:1.5px solid var(--joon);border-radius:12px;ba
 .segm{display:flex;background:var(--pind);border-radius:99px;padding:4px;gap:2px;margin:.8rem 0}
 .segm button{flex:1;border:0;background:none;border-radius:99px;padding:.5rem .3rem;min-height:44px;font-weight:600;font-size:.9rem}
 .segm button[aria-pressed=true]{background:var(--pea);color:var(--peatekst)}
-.rida{width:100%;text-align:left;background:var(--pind);border:0;display:grid;grid-template-columns:2rem 2.2rem minmax(0,1fr) auto;align-items:center;gap:.5rem;padding:.8rem .9rem;border-bottom:1px solid var(--joon)}
+.rida{width:100%;text-align:left;background:var(--pind);border:0;display:grid;grid-template-columns:1.6rem 2.7rem minmax(0,1fr) auto;align-items:center;gap:.5rem;padding:.8rem .9rem;border-bottom:1px solid var(--joon)}
 .tabel{border-radius:18px;overflow:hidden}.tabel>div:last-child .rida{border-bottom:0}
-.rida .koht{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}.rida .emo{font-size:1.55rem;line-height:1}
+.ini{width:2.5rem;height:2.5rem;border-radius:50%;background:var(--pea);color:var(--peatekst);display:inline-grid;place-items:center;font-weight:800;font-size:.95rem;letter-spacing:-.02em;flex:none}
+.ini.pikk{font-size:.74rem}
+.ini:empty{visibility:hidden}
+.nimed .ini,.pood .k1 .ini{background:var(--peatekst);color:#0B4A3A}
+.rida .koht{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}
 .rida .nimi{font-weight:700;overflow-wrap:anywhere}.rida .nimi small{display:block;font-weight:400;color:var(--hall);font-size:.83rem}
 .rida .tulem{text-align:right;font-weight:800;font-size:1.35rem;line-height:1.05;font-variant-numeric:tabular-nums}.rida .tulem small{display:block;font-size:.76rem;font-weight:500;color:var(--hall)}
 .rida.mina{background:var(--kuivpind)}
 .lahti{background:var(--pind);padding:.3rem .9rem 1rem;border-bottom:1px solid var(--joon)}
 .lahti svg,.pind svg{display:block;width:100%;height:auto}
 .tiitel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.1rem .8rem;padding:.75rem 0;border-bottom:1px solid var(--joon)}
-.tiitel:last-child{border:0}.tiitel .e{font-size:1.9rem;line-height:1.1;grid-row:span 2}.tiitel p{margin:0}
+.tiitel .ini{grid-row:span 2;align-self:center}.tiitel:last-child{border:0}.tiitel .e{font-size:1.9rem;line-height:1.1;grid-row:span 2}.tiitel p{margin:0}
 /* faktid */
 .faktid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.7rem}
 .fakt{background:var(--pind);border-radius:18px;padding:1rem}
@@ -118,8 +122,7 @@ input[type=text]{width:100%;border:1.5px solid var(--joon);border-radius:12px;ba
 .tsitaat{padding:.6rem 0;border-bottom:1px solid var(--joon)}.tsitaat:last-child{border:0}
 .nimed{display:grid;gap:.5rem;margin:.8rem 0}
 .nimed .nupp{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-radius:14px;min-height:60px;font-size:1.2rem;text-align:left;overflow-wrap:anywhere}
-.emod button{background:var(--bg);border:1.5px solid var(--joon);border-radius:14px;min-height:56px;padding:.5rem .9rem;text-align:left;font-weight:700;font-size:1.1rem}
-.emod{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:.4rem}.emod button{text-align:center;font-size:1.5rem;padding:0}.emod button[aria-pressed=true]{border:3px solid var(--kuiv);background:var(--kuivpind)}
+
 .jutt{padding-top:.1rem}.jutt ul{padding-left:1.2rem}.jutt li{margin:.5rem 0}
 .puudu{border:2px dashed var(--viga)}
 nav .mark{display:inline-block;background:var(--viga);color:var(--pind);border-radius:99px;min-width:1.35em;padding:0 .35em;margin-left:.25em;font-size:.85em;font-weight:800}
@@ -198,7 +201,6 @@ const JOOGID = [
   { n: 'Kokteil', eur: 11, kcal: 200, e: '🍹' },
   { n: 'Klaas veini', eur: 7, kcal: 125, e: '🍷' }];
 
-const EMOD = ['🐪', '🦫', '🦉', '🦔', '🦭', '🐻', '🦊', '🐸', '🦆', '🐢', '🐿️', '🦌', '🐙', '🦩', '🐌', '🐺'];
 const KUUD = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
 const KUUS = ['jaanuaris', 'veebruaris', 'märtsis', 'aprillis', 'mais', 'juunis', 'juulis', 'augustis', 'septembris', 'oktoobris', 'novembris', 'detsembris'];
 const NP = ['esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev', 'pühapäev'];
@@ -241,10 +243,23 @@ function pyhad(a) {
 }
 let PY = pyhad(2027);
 
+/* initsiaalid: üks täht (kahe nime puhul kaks); kattumise korral lisandub täht, kuni on erinevad */
+function initsiaalid() {
+  const tk = (nimi, n) => { const w = nimi.split(/[\s-]+/).map(x => [...x].filter(c => /[\p{L}\p{N}]/u.test(c))).filter(x => x.length); return w.length ? w[0][0].toUpperCase() + w[0].slice(1, n).join('').toLowerCase() + (w[1] ? w[1][0].toUpperCase() : '') : ''; };
+  const n = {}, tulem = {}; S.osalejad.forEach(o => n[o.id] = 1);
+  for (let k = 0; k < 4; k++) {
+    const loe = {}; S.osalejad.forEach(o => { const t = tulem[o.id] = tk(o.nimi, n[o.id]); loe[t] = (loe[t] || 0) + 1; });
+    S.osalejad.forEach(o => { if (loe[tulem[o.id]] > 1) { if (k === 3) tulem[o.id] = ''; else n[o.id]++; } });
+  }
+  for (const id in tulem) if ([...tulem[id]].length > 4) tulem[id] = '';
+  return tulem;
+}
+const mark = (id, I = initsiaalid()) => `<span class="ini${(I[id] || '').length > 2 ? ' pikk' : ''}" aria-hidden="true">${esc(I[id] || '')}</span>`;
+
 /* ---------- arvutus ---------- */
 function arvuta(id) {
   const o = S.osalejad.find(x => x.id === id), pv = S.paevad[id] || {}, t = tana();
-  const r = { id, nimi: o.nimi, emo: o.emo, kuiv: 0, marg: 0, tyhi: 0, k: [0, 0, 0, 0], npMarg: Array(7).fill(0), kuud: Array.from({ length: 12 }, () => ({ kuiv: 0, marg: 0 })), malu: 0, vab: [], seeria: 0, parim: 0, parimLopp: '', pyhaMarg: 0, pyhi: 0, esimeneTyhi: '' };
+  const r = { id, nimi: o.nimi, kuiv: 0, marg: 0, tyhi: 0, k: [0, 0, 0, 0], npMarg: Array(7).fill(0), kuud: Array.from({ length: 12 }, () => ({ kuiv: 0, marg: 0 })), malu: 0, vab: [], seeria: 0, parim: 0, parimLopp: '', pyhaMarg: 0, pyhi: 0, esimeneTyhi: '' };
   let jooks = 0;
   for (let p = algus(); p <= t; p = lisa(p, 1)) {
     const x = pv[p], m = +p.slice(5, 7) - 1, w = nadal(p);
@@ -286,7 +301,7 @@ function utlus(p, x, r) {
 function auhinnad(list) {
   const t = [], t0 = vahe(algus(), tana()) + 1;
   const anna = (e, voti, f, tekst, min = 1) => { const [nimi, lisa2] = TEKSTID.tiitlid[voti]; const m = Math.max(...list.map(f)); if (!(m >= min)) return; const v = list.filter(r => Math.abs(f(r) - m) < 1e-9); if (v.length > 2 || v.length === list.length && list.length > 1) return; t.push({ e, nimi, kes: v.map(r => r.nimi).join(' ja '), miks: tekst(m, v[0]) + lisalause(lisa2) }); };
-  anna('🐪', 'jada', r => r.parim, m => `${paeva(m)} järjest.`, 3);
+  anna('📈', 'jada', r => r.parim, m => `${paeva(m)} järjest.`, 3);
   anna('🏆', 'kained', r => r.kuiv, m => `${kaine(m)}.`, 3);
   anna('🍺', 'olu', r => r.k[0], m => `${mitu(m, 'õlu', 'õlut', 0)}.`, 3);
   anna('🥃', 'shot', r => r.k[1], m => `${mitu(m, 'shot', 'shotti', 0)}.`, 3);
@@ -302,11 +317,11 @@ function auhinnad(list) {
 function kadunud(list) {
   const l = list.filter(x => x.tyhi).sort((a, b) => b.tyhi - a.tyhi);
   if (!l.length) return '';
-  return `<h2>Märkimata päevad</h2><div class="pind">${l.map(x => `<div class="tiitel"><span class="e">${x.emo}</span><h3>${esc(x.nimi)}: ${paeva(x.tyhi)}</h3><p class="mute">${x.tyhi === 1 ? '' : 'Vanim on '}${kp(x.esimeneTyhi)}</p></div>`).join('')}<div class="nupud"><button class="nupp" data-a="tuleta">Saada meeldetuletus gruppi</button></div></div>`;
+  return `<h2>Märkimata päevad</h2><div class="pind">${l.map(x => `<div class="tiitel">${mark(x.id)}<h3>${esc(x.nimi)}: ${paeva(x.tyhi)}</h3><p class="mute">${x.tyhi === 1 ? '' : 'Vanim on '}${kp(x.esimeneTyhi)}</p></div>`).join('')}<div class="nupud"><button class="nupp" data-a="tuleta">Saada meeldetuletus gruppi</button></div></div>`;
 }
 function tuletus() {
   const l = koik().filter(x => x.tyhi).sort((a, b) => b.tyhi - a.tyhi);
-  return `Kabli Alkomondo, märkimata päevad:\n${l.map(x => `${x.emo} ${x.nimi}: ${paeva(x.tyhi)}, ${x.tyhi === 1 ? '' : 'vanim '}${kp(x.esimeneTyhi)}`).join('\n')}\nPalun märkige ära.`;
+  return `Kabli Alkomondo, märkimata päevad:\n${l.map(x => `${x.nimi}: ${paeva(x.tyhi)}, ${x.tyhi === 1 ? '' : 'vanim '}${kp(x.esimeneTyhi)}`).join('\n')}\nPalun märkige ära.`;
 }
 function pealkiri(list) {
   const l = jarjesta(list, 'kained'), a = l[0], z = l[l.length - 1];
@@ -343,7 +358,7 @@ function joonista() {
   const seal = S.osalejad.some(o => o.id === S.mina), nav = $('nav');
   $('#aastanr').textContent = A();
   nav.hidden = !seal; $('#minanupp').hidden = !seal;
-  if (seal) { const m = S.osalejad.find(o => o.id === S.mina); $('#minanupp').textContent = m.emo + ' ' + m.nimi; }
+  if (seal) { const m = S.osalejad.find(o => o.id === S.mina); $('#minanupp').textContent = m.nimi; }
   const tn = seal ? arvuta(S.mina).tyhi : 0; $('[data-vaade=tana]').innerHTML = 'Päev' + (tn ? `<span class="mark" aria-label="${tn} märkimata">${tn}</span>` : '');
   document.querySelectorAll('nav button').forEach(b => b.dataset.vaade === S.vaade ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('#sisu').innerHTML = (S.demo ? demoRiba() : '') + (!seal ? vSisse() : { tana: vTana, tabel: vTabel, stat: vStat, kokku: vKokku }[S.vaade]());
@@ -356,7 +371,7 @@ function vSisse() {
   if (S.viga) return `<h2>Ei pääsenud ligi</h2><div class="pind"><p>${esc(S.viga)}</p><div class="nupud"><button class="nupp" data-a="uuesti">Proovi uuesti</button></div></div>`;
   if (!S.laetud) return '<h2>Üks hetk…</h2><p class="mute">Laadimine võtab mõne sekundi.</p>';
   const uus = `<div class="pind"><h3>${S.osalejad.length ? 'Olen siin esimest korda' : 'Liitu esimesena'}</h3><label for="uusnimi">Nimi või hüüdnimi</label><input type="text" id="uusnimi" maxlength="24" autocomplete="off"><p class="viga" id="nimiviga" role="alert"></p><div class="nupud"><button class="nupp" data-a="lisamind">Liitu võistlusega</button></div><p class="mute sm">Kõik näevad kõigi päevi, jooke ja põhjuseid.</p></div>`;
-  return (S.osalejad.length ? `<h2>Kes sa oled?</h2><div class="pind"><p>Vajuta oma nimele:</p><div class="nimed">${S.osalejad.map(o => `<button class="nupp" data-a="olen" data-id="${esc(o.id)}"><span>${o.emo} ${esc(o.nimi)}</span><span aria-hidden="true">→</span></button>`).join('')}</div></div>` : '') + uus + `<div class="jutt">${JUTT()}</div>`;
+  return (S.osalejad.length ? `<h2>Kes sa oled?</h2><div class="pind"><p>Vajuta oma nimele:</p><div class="nimed">${S.osalejad.map(o => `<button class="nupp" data-a="olen" data-id="${esc(o.id)}">${mark(o.id)}<span style="flex:1">${esc(o.nimi)}</span><span aria-hidden="true">→</span></button>`).join('')}</div></div>` : '') + uus + `<div class="jutt">${JUTT()}</div>`;
 }
 function kalender() {
   const a = A(), m = S.kuu, pv = S.paevad[S.mina] || {}, n = new Date(Date.UTC(a, m + 1, 0)).getUTCDate(), eel = a + '-' + String(m + 1).padStart(2, '0') + '-';
@@ -400,7 +415,7 @@ function vTabel() {
   const l = koik(), j = jarjesta(l, S.jarjest), b = (k, t) => `<button data-a="jarjest" data-k="${k}" aria-pressed="${S.jarjest === k}">${t}</button>`;
   const tul = { kained: r => [r.kuiv, r.kuiv === 1 ? 'kaine päev' : 'kainet päeva'], seeria: r => [r.seeria, 'päeva jutti'] }[S.jarjest];
   return `<h2>${esc(pealkiri(l))}</h2><div class="segm">${b('kained', 'Kained päevad')}${b('seeria', 'Praegune seeria')}</div>
-  <div class="tabel">${j.map(r => { const [n, u] = tul(r), lahti = S.lahti === r.id; return `<div><button class="rida ${r.id === S.mina ? 'mina' : ''}" data-a="lahti" data-id="${esc(r.id)}" aria-expanded="${lahti}"><span class="koht">${r.koht}</span><span class="emo">${r.emo}</span><span class="nimi">${esc(r.nimi)}<small>${r.marg} mittekainet${r.tyhi ? `, ${r.tyhi} märkimata` : ''}</small></span><span class="tulem">${n}<small>${u}</small></span></button>${lahti ? `<div class="lahti">${aastaruut(r.id)}${legend}<p class="sm">${r.k.some(Boolean) ? JOOGID.map((d, i) => r.k[i] ? d.e + ' ' + r.k[i] : '').filter(Boolean).join('   ') : r.marg ? 'Joogid on nimetamata.' : 'Ühtegi jooki pole kirjas.'}</p><p class="sm mute">Pikim kaine seeria ${paeva(r.parim)}. Märkimata ${paeva(r.tyhi)}.</p></div>` : ''}</div>`; }).join('')}</div>
+  <div class="tabel">${j.map(r => { const [n, u] = tul(r), lahti = S.lahti === r.id; return `<div><button class="rida ${r.id === S.mina ? 'mina' : ''}" data-a="lahti" data-id="${esc(r.id)}" aria-expanded="${lahti}"><span class="koht">${r.koht}</span>${mark(r.id)}<span class="nimi">${esc(r.nimi)}<small>${r.marg} mittekainet${r.tyhi ? `, ${r.tyhi} märkimata` : ''}</small></span><span class="tulem">${n}<small>${u}</small></span></button>${lahti ? `<div class="lahti">${aastaruut(r.id)}${legend}<p class="sm">${r.k.some(Boolean) ? JOOGID.map((d, i) => r.k[i] ? d.e + ' ' + r.k[i] : '').filter(Boolean).join('   ') : r.marg ? 'Joogid on nimetamata.' : 'Ühtegi jooki pole kirjas.'}</p><p class="sm mute">Pikim kaine seeria ${paeva(r.parim)}. Märkimata ${paeva(r.tyhi)}.</p></div>` : ''}</div>`; }).join('')}</div>
   <p class="mute sm">Võrdse seisu korral loeb pikim kaine seeria. Vajuta nimele, et näha aastat päevade kaupa.</p>
   ${kadunud(l)}
   <h2>Tiitlid praegu</h2>${auhinnaHtml(auhinnad(l))}`;
@@ -426,7 +441,7 @@ function lugu(r, n) {
 }
 function vKokku() {
   const l = jarjesta(koik(), 'kained'), labi = onLabi(), k = kambaks(l), mina = l.find(r => r.id === S.mina), n = l.length;
-  const pv = l.length > 1 ? [l[1], l[0], l[2]].map((r, i) => r ? `<div class="k${[2, 1, 3][i]}"><span class="e">${r.emo}</span><b>${r.koht}. ${esc(r.nimi)}</b><small>${kaine(r.kuiv)}</small></div>` : '<span></span>').join('') : '';
+  const pv = l.length > 1 ? [l[1], l[0], l[2]].map((r, i) => r ? `<div class="k${[2, 1, 3][i]}">${mark(r.id)}<b>${r.koht}. ${esc(r.nimi)}</b><small>${kaine(r.kuiv)}</small></div>` : '<span></span>').join('') : '';
   const vab = l.flatMap(r => r.vab.filter(v => v.s === 'j').map(v => ({ ...v, nimi: r.nimi }))).sort((a, b) => vali([...Array(997).keys()], a.p + a.t) - vali([...Array(997).keys()], b.p + b.t)).filter((v, i, a) => a.findIndex(w => w.t.toLowerCase() === v.t.toLowerCase()) === i).slice(0, 6);
   const kk = k.kuud.map((x, i) => ({ i, ...x })).filter(x => x.kuiv + x.marg);
   return `<h2>${labi ? `Aasta ${A()} lõpparuanne` : `Vahekokkuvõte, ${kp(tana())}`}</h2>${labi ? '' : `<p class="mute">Lõpparuanne avaneb siin 31. detsembril. Jäänud on ${paeva(vahe(tana(), lopp()))}.</p>`}
@@ -448,7 +463,7 @@ const REEGLID = () => `${JUTT()}<h3>Peenes kirjas</h3><ul>
 function dlg(h) { $('#dlg').innerHTML = h; if (!$('#dlg').open) $('#dlg').showModal(); $('#dlg').scrollTop = 0; }
 function dlgMina() {
   const m = S.osalejad.find(o => o.id === S.mina);
-  dlg(`<h2>${esc(m.nimi)}</h2><h3>Sinu märk</h3><div class="emod">${EMOD.map(e => `<button data-a="emo" data-e="${e}" aria-pressed="${e === m.emo}">${e}</button>`).join('')}</div><div class="nupud">${S.demo ? '' : '<button class="nupp hele" data-a="vaheta">Ma ei ole see inimene</button>'}<button class="nupp" data-a="sule">Valmis</button></div>`);
+  dlg(`<h2>${esc(m.nimi)}</h2><p class="mute">Selles telefonis märgid päevi selle nime all.</p><div class="nupud">${S.demo ? '' : '<button class="nupp hele" data-a="vaheta">Ma ei ole see inimene</button>'}<button class="nupp" data-a="sule">Valmis</button></div>`);
 }
 
 /* ---------- poster ---------- */
@@ -464,7 +479,7 @@ async function poster(kes) {
   F(500, 34); T(onLabi() ? 'Lõpptulemus' : 'Seis ' + kp(t), 60, 172, VAIKE);
   if (kes === 'mina') {
     const r = l.find(x => x.id === S.mina);
-    F(800, 64); T(r.emo + ' ' + r.nimi, 60, 290, '#fff', 'left', 660); T(r.koht + '. koht', W - 60, 290, KUIV, 'right');
+    F(800, 64); T(r.nimi, 60, 290, '#fff', 'left', 660); T(r.koht + '. koht', W - 60, 290, KUIV, 'right');
     for (let m = 0; m < 12; m++) { F(500, 24); T(KL[m], 60, 365 + m * 46, VAIKE); }
     ruut(r.id, 142, 334, 28.3, 46, 12.5);
     const a = [[r.kuiv, 'kainet päeva'], [r.parim, 'päeva järjest'], [r.marg, 'mittekainet']];
@@ -475,7 +490,7 @@ async function poster(kes) {
     const N = Math.min(l.length, 8), veerud = N > 4 ? 2 : 1, read = Math.ceil(N / veerud), kh = Math.min(1010 / read, veerud === 1 ? 420 : 340), kw = (W - 120 - (veerud - 1) * 50) / veerud;
     l.slice(0, N).forEach((r, i) => {
       const x = 60 + (i % veerud) * (kw + 50), y = 215 + Math.floor(i / veerud) * kh, sy = Math.min((kh - 88) / 12, kw / 31), sx = kw / 31;
-      F(800, veerud > 1 ? 34 : 42); const tul = String(r.kuiv); T(tul, x + kw, y + 44, KUIV, 'right'); T(`${r.koht}. ${r.emo} ${r.nimi}`, x, y + 44, '#fff', 'left', kw - g.measureText(tul).width - 24);
+      F(800, veerud > 1 ? 34 : 42); const tul = String(r.kuiv); T(tul, x + kw, y + 44, KUIV, 'right'); T(`${r.koht}. ${r.nimi}`, x, y + 44, '#fff', 'left', kw - g.measureText(tul).width - 24);
       ruut(r.id, x, y + 62, sx, sy, Math.min(sx, sy) * .43);
     });
     if (l.length > N) { F(500, 28); T(`ja veel ${l.length - N} osalejat`, W - 60, 172, VAIKE, 'right'); }
@@ -507,7 +522,7 @@ async function kutsu(keha) {
   const j = await r.json(); if (!j.ok) throw Object.assign(new Error(j.error), { kood: j.error }); return j;
 }
 function vota(j) {
-  S.osalejad = j.osalejad.map(o => ({ id: String(o.id), nimi: String(o.nimi), emo: EMOD.includes(o.emo) ? o.emo : EMOD[0] }));
+  S.osalejad = j.osalejad.map(o => ({ id: String(o.id), nimi: String(o.nimi) }));
   S.paevad = {}; for (const id in j.paevad) { S.paevad[id] = {}; for (const p in j.paevad[id]) { const x = j.paevad[id][p]; S.paevad[id][p] = [x[0] === 'k' ? 'k' : 'j', +x[1] || 0, +x[2] || 0, +x[3] || 0, +x[4] || 0, String(x[5] || '')]; } }
   for (const k in S.seaded) if (Number.isFinite(j.seaded[k])) S.seaded[k] = j.seaded[k];
   PY = pyhad(A());
@@ -544,7 +559,7 @@ function looDemo(p) {
   let h = 20270; const R = () => { h = (h * 1103515245 + 12345) % 2147483648; return h / 2147483648; };
   const T = [['d0', 'Kaur', '🦉', .16, [.5, .2, .1, .2], 1], ['d1', 'Triin', '🦩', .2, [.1, .05, .45, .4], 1], ['d2', 'Priit', '🦫', .34, [.9, .15, 0, 0], .97], ['d3', 'Liis', '🐪', .09, [.1, 0, .3, .6], .99], ['d4', 'Madis', '🐻', .27, [.5, .5, .15, .05], .93]];
   const V = ['Sünnipäev', 'Saunaõhtu', 'Grillipidu', 'Pulm', 'Külalised', 'Jalgpall', 'Firmapidu'];
-  S.osalejad = T.map(x => ({ id: x[0], nimi: x[1], emo: x[2] })); S.paevad = {};
+  S.osalejad = T.map(x => ({ id: x[0], nimi: x[1] })); S.paevad = {};
   T.forEach(x => { const pv = S.paevad[x[0]] = {}; for (let q = algus(); q <= lopp(); q = lisa(q, 1)) { const w = nadal(q), a = R(), b = R(), c = R(), d = R(); if (q > p) continue; if (b > x[5] || x[0] === 'd0' && q === p) continue; const tn = x[3] * ([.35, .4, .55, .7, 1.9, 2.1, .7][w]) * (PY[q] ? 2 : 1) * ([0, 1, 6].includes(+q.slice(5, 7) - 1) ? q.slice(5, 7) === '07' ? 1.5 : .5 : 1); if (a > tn) { pv[q] = ['k', 0, 0, 0, 0, '']; continue; } const k = x[4].map((y, i) => c * (i + 1) * 7 % 1 < y ? 1 + Math.floor(d * (i + 2) * 5 % 1 * (i ? 2.4 : 3.6)) : 0); pv[q] = ['j', ...k, d > .78 ? V[Math.floor(c * 97) % V.length] : '']; } });
   S.mina = 'd0'; S.paev = p; S.kuu = +p.slice(5, 7) - 1; S.lahti = '';
 }
@@ -565,7 +580,6 @@ const TEE = {
     catch (e) { joonista(); $('#uusnimi').value = n; $('#nimiviga').textContent = VEAD[e.kood]; }
   },
   async vaheta() { $('#dlg').close(); await saada(); S.mina = ''; LS.del('mina'); joonista(); },
-  emo(d) { S.osalejad.find(o => o.id === S.mina).emo = d.e; dlgMina(); joonista(); if (!S.demo) saada({ emo: d.e }); },
   nihe(d) { minePaev(lisa(S.paev, +d.n)); joonista(); },
   paev(d) { minePaev(d.p); joonista(); scrollTo(0, 0); },
   kuu(d) { S.kuu += +d.n; joonista(); },
